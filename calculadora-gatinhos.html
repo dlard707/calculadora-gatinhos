@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Calculadora Mágica dos Gatinhos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+    <style>
+      button { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      :root{
+        --pink-50:#fff5f8; --pink-100:#ffe4ee; --pink-200:#ffc9dc; --pink-300:#ffa8c5;
+        --pink-400:#ff7fab; --pink-500:#fb5e93; --pink-600:#e83e7a; --pink-700:#c2255c;
+        --ink:#5c2e42; --ink-soft:#9a5b74; --white:#ffffff;
+        --shadow: 0 24px 50px rgba(232,62,122,.20), 0 4px 14px rgba(232,62,122,.12);
+      }
+      html,body{ margin:0; padding:0; }
+      body{
+        font-family:"Nunito", system-ui, sans-serif; color:var(--ink);
+        background:
+          radial-gradient(circle at 15% 10%, #ffe0ec 0 90px, transparent 91px),
+          radial-gradient(circle at 88% 22%, #ffd3e4 0 70px, transparent 71px),
+          radial-gradient(circle at 82% 88%, #ffe0ec 0 110px, transparent 111px),
+          radial-gradient(circle at 8% 82%, #ffd9e8 0 60px, transparent 61px),
+          linear-gradient(160deg, #fff7fa 0%, #ffe9f1 55%, #ffe0ec 100%);
+        min-height:100dvh; overflow-x:hidden; position:relative;
+      }
+      /* patinhas de fundo */
+      .bg-paw{ position:fixed; color:var(--pink-300); opacity:.35; pointer-events:none; z-index:0; }
+      .bg-paw svg{ display:block; width:100%; height:100%; fill:currentColor; }
+
+      main{
+        position:relative; z-index:1; max-width:520px; margin:0 auto;
+        padding:26px 18px 34px; display:flex; flex-direction:column; align-items:center;
+      }
+      h1{
+        font-family:"Baloo 2", "Nunito", sans-serif; font-weight:800; text-align:center;
+        font-size:clamp(1.9rem, 7.5vw, 2.7rem); line-height:1.08; margin:0; color:var(--pink-700);
+        letter-spacing:.01em;
+      }
+      h1 .heart{ color:var(--pink-500); }
+      .subtitle{
+        margin:8px 0 0; text-align:center; font-weight:800; color:var(--ink-soft);
+        font-size:.98rem;
+      }
+
+      /* ---------- calculadora ---------- */
+      .calc-wrap{ position:relative; margin-top:136px; width:min(100%, 400px); }
+      /* gatinho espiando por cima */
+      .cat-peek{
+        position:absolute; left:50%; top:-118px; transform:translateX(-50%);
+        width:190px; z-index:2; pointer-events:none;
+        animation:bob 3.2s ease-in-out infinite;
+      }
+      @keyframes bob{ 0%,100%{ transform:translateX(-50%) translateY(0) rotate(-1deg);} 50%{ transform:translateX(-50%) translateY(-6px) rotate(1deg);} }
+      .cat-peek .eye{ transform-origin:center; transform-box:fill-box; animation:blink 4.6s infinite; }
+      @keyframes blink{ 0%,92%,100%{ transform:scaleY(1);} 95%{ transform:scaleY(.08);} }
+      .speech{
+        position:absolute; top:-128px; right:-6px; z-index:3; max-width:150px;
+        background:var(--white); color:var(--pink-700); font-weight:900; font-size:.92rem;
+        padding:9px 13px; border-radius:18px 18px 18px 4px; border:2.5px solid var(--pink-200);
+        box-shadow:0 8px 20px rgba(232,62,122,.18); opacity:0; transform:translateY(6px) scale(.92);
+        transition:opacity .25s ease, transform .25s cubic-bezier(.34,1.56,.64,1); pointer-events:none;
+        text-align:center; line-height:1.25;
+      }
+      .speech.show{ opacity:1; transform:translateY(0) scale(1); }
+
+      .calculator{
+        position:relative; z-index:1; background:var(--white); border-radius:38px;
+        border:3px solid var(--pink-200); box-shadow:var(--shadow);
+        padding:22px 20px 24px;
+      }
+      /* orelhinhas do corpo da calculadora */
+      .ear{ position:absolute; top:-26px; width:54px; height:54px; z-index:0; }
+      .ear.left{ left:22px; transform:rotate(-14deg); }
+      .ear.right{ right:22px; transform:rotate(14deg) scaleX(-1); }
+      /* rabinho */
+      .tail{ position:absolute; right:-34px; bottom:34px; width:64px; z-index:0; transform-origin:bottom left; animation:wag 2.6s ease-in-out infinite; }
+      @keyframes wag{ 0%,100%{ transform:rotate(0deg);} 50%{ transform:rotate(-9deg);} }
+      @media (max-width:480px){ .tail{ right:-14px; width:48px; } .speech{ right:0; } }
+
+      .display{
+        position:relative; background:linear-gradient(180deg,#fff0f5,#ffe4ee);
+        border:2.5px solid var(--pink-200); border-radius:24px;
+        padding:14px 18px 12px; min-height:104px;
+        display:flex; flex-direction:column; justify-content:flex-end; align-items:flex-end;
+        overflow:hidden;
+      }
+      .display .paw-watermark{ position:absolute; left:12px; bottom:8px; width:38px; color:var(--pink-300); opacity:.55; transform:rotate(-18deg); }
+      .history{
+        font-weight:800; color:var(--ink-soft); font-size:1rem; min-height:1.35em;
+        font-variant-numeric:tabular-nums; word-break:break-all; text-align:right;
+      }
+      #display{
+        font-family:"Baloo 2", sans-serif; font-weight:800; color:var(--pink-700);
+        font-size:clamp(2.3rem, 11vw, 3.1rem); line-height:1.05; text-align:right;
+        font-variant-numeric:tabular-nums; word-break:break-all; max-width:100%;
+      }
+      #display.erro{ color:var(--pink-600); }
+      .display.pop #display{ animation:pop .28s cubic-bezier(.34,1.56,.64,1); }
+      @keyframes pop{ 0%{ transform:scale(.88);} 100%{ transform:scale(1);} }
+      .display.shake{ animation:shake .4s ease; }
+      @keyframes shake{ 0%,100%{transform:translateX(0);} 25%{transform:translateX(-6px);} 55%{transform:translateX(6px);} 80%{transform:translateX(-3px);} }
+
+      .keys{
+        margin-top:18px; display:grid; grid-template-columns:repeat(4, 1fr); gap:11px;
+      }
+      .key{
+        appearance:none; border:none; cursor:pointer; font-family:"Baloo 2", sans-serif;
+        font-weight:800; font-size:1.55rem; line-height:1; min-height:62px; border-radius:20px;
+        display:flex; align-items:center; justify-content:center; gap:4px;
+        transition:transform .08s ease, box-shadow .08s ease, background .15s ease;
+        user-select:none; touch-action:manipulation; position:relative;
+      }
+      .key:active, .key.pressed{ transform:translateY(3px) scale(.97); }
+      .key.num{
+        background:var(--pink-50); color:var(--ink);
+        border:2.5px solid var(--pink-100);
+        box-shadow:0 4px 0 var(--pink-200);
+      }
+      .key.num:active, .key.num.pressed{ box-shadow:0 1px 0 var(--pink-200); background:var(--pink-100); }
+      .key.op{
+        background:var(--pink-200); color:var(--pink-700);
+        box-shadow:0 4px 0 var(--pink-300);
+      }
+      .key.op:active, .key.op.pressed{ box-shadow:0 1px 0 var(--pink-300); }
+      .key.op.active{ background:var(--pink-500); color:#fff; box-shadow:0 4px 0 var(--pink-700); }
+      .key.clear{
+        background:#fff; color:var(--pink-600); border:2.5px solid var(--pink-300);
+        box-shadow:0 4px 0 var(--pink-300); font-size:1.35rem;
+      }
+      .key.clear:active{ box-shadow:0 1px 0 var(--pink-300); }
+      .key.equals{
+        grid-row:span 2; background:linear-gradient(180deg, var(--pink-400), var(--pink-500));
+        color:#fff; font-size:2rem; box-shadow:0 5px 0 var(--pink-700);
+        flex-direction:column; gap:2px;
+      }
+      .key.equals:active, .key.equals.pressed{ box-shadow:0 1px 0 var(--pink-700); }
+      .key.equals .paw-mini{ width:22px; color:#ffd3e4; }
+      .key.wide{ grid-column:span 2; }
+      .key:focus-visible{ outline:3px solid var(--pink-500); outline-offset:2px; }
+      .paw-mini svg{ display:block; width:100%; height:auto; fill:currentColor; }
+
+      /* ---------- funções da aula ---------- */
+      .funcoes{
+        margin-top:26px; width:min(100%, 400px); background:rgba(255,255,255,.75);
+        border:2.5px solid var(--pink-200); border-radius:26px; padding:16px 18px 18px;
+        backdrop-filter:blur(4px);
+      }
+      .funcoes h2{
+        margin:0 0 4px; font-family:"Baloo 2", sans-serif; font-size:1.12rem; color:var(--pink-700);
+        display:flex; align-items:center; gap:8px;
+      }
+      .funcoes h2 .paw-mini{ width:20px; color:var(--pink-400); flex:none; }
+      .funcoes p{ margin:0 0 12px; font-weight:700; color:var(--ink-soft); font-size:.92rem; line-height:1.45; }
+      .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+      .chip{
+        font-family:"JetBrains Mono", monospace; font-size:.82rem; font-weight:700;
+        background:var(--pink-50); color:var(--ink-soft); border:2px solid var(--pink-100);
+        padding:7px 11px; border-radius:999px; transition:all .2s ease;
+      }
+      .chip.on{
+        background:var(--pink-500); border-color:var(--pink-500); color:#fff;
+        transform:scale(1.07) rotate(-1deg); box-shadow:0 6px 14px rgba(251,94,147,.35);
+      }
+
+      .footer-cat{ margin-top:30px; width:min(100%, 400px); display:flex; align-items:flex-end; justify-content:space-between; gap:12px; }
+      .footer-cat .sleepy{ width:170px; flex:none; }
+      .footer-cat .yarn{ width:74px; flex:none; animation:roll 5s ease-in-out infinite; transform-origin:center; }
+      @keyframes roll{ 0%,100%{ transform:rotate(0deg) translateX(0);} 50%{ transform:rotate(38deg) translateX(-8px);} }
+      .hint{ text-align:center; margin:14px 0 0; font-weight:700; color:var(--ink-soft); font-size:.88rem; }
+      @media (prefers-reduced-motion: reduce){
+        .cat-peek,.tail,.footer-cat .yarn,.cat-peek .eye{ animation:none; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- patinhas decorativas de fundo (preenchidas via JS a partir do símbolo) -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <symbol id="paw" viewBox="0 0 100 100">
+          <ellipse cx="50" cy="66" rx="24" ry="19"/>
+          <ellipse cx="20" cy="44" rx="10" ry="14" transform="rotate(-18 20 44)"/>
+          <ellipse cx="39" cy="30" rx="10.5" ry="15" transform="rotate(-6 39 30)"/>
+          <ellipse cx="61" cy="30" rx="10.5" ry="15" transform="rotate(6 61 30)"/>
+          <ellipse cx="80" cy="44" rx="10" ry="14" transform="rotate(18 80 44)"/>
+        </symbol>
+      </defs>
+    </svg>
+
+    <main>
+      <h1>Calculadora Mágica<br/>dos Gatinhos <span class="heart">♥</span></h1>
+      <p class="subtitle">Some, subtraia, multiplique e divida — com patinhas!</p>
+
+      <div class="calc-wrap">
+        <!-- gatinho espiando -->
+        <svg class="cat-peek" viewBox="0 0 220 150" role="img" aria-label="Gatinho branco e rosa espiando por cima da calculadora">
+          <!-- orelhas -->
+          <path d="M38 62 L30 14 Q31 6 39 10 L78 34 Z" fill="#ffffff" stroke="#ffc9dc" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M182 62 L190 14 Q189 6 181 10 L142 34 Z" fill="#ffffff" stroke="#ffc9dc" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M44 52 L40 26 L66 40 Z" fill="#ffa8c5"/>
+          <path d="M176 52 L180 26 L154 40 Z" fill="#ffa8c5"/>
+          <!-- cabeça -->
+          <ellipse cx="110" cy="92" rx="76" ry="56" fill="#ffffff" stroke="#ffc9dc" stroke-width="4"/>
+          <!-- manchinha rosa na testa -->
+          <path d="M84 44 Q110 34 136 44 Q130 62 110 64 Q90 62 84 44Z" fill="#ffe4ee"/>
+          <!-- olhos -->
+          <g class="eye"><ellipse cx="80" cy="92" rx="7.5" ry="10" fill="#5c2e42"/><circle cx="83" cy="88" r="2.6" fill="#fff"/></g>
+          <g class="eye"><ellipse cx="140" cy="92" rx="7.5" ry="10" fill="#5c2e42"/><circle cx="143" cy="88" r="2.6" fill="#fff"/></g>
+          <!-- focinho -->
+          <path d="M103 108 Q110 104 117 108 Q114 115 110 115 Q106 115 103 108Z" fill="#fb5e93"/>
+          <path d="M110 115 Q110 121 103 122 M110 115 Q110 121 117 122" fill="none" stroke="#5c2e42" stroke-width="2.6" stroke-linecap="round"/>
+          <!-- bochechas -->
+          <ellipse cx="58" cy="112" rx="12" ry="7" fill="#ffc9dc" opacity=".85"/>
+          <ellipse cx="162" cy="112" rx="12" ry="7" fill="#ffc9dc" opacity=".85"/>
+          <!-- bigodes -->
+          <g stroke="#e8a7bf" stroke-width="2.6" stroke-linecap="round">
+            <path d="M52 104 L24 98"/><path d="M53 114 L26 116"/>
+            <path d="M168 104 L196 98"/><path d="M167 114 L194 116"/>
+          </g>
+          <!-- patinhas segurando -->
+          <g>
+            <ellipse cx="42" cy="144" rx="17" ry="12" fill="#ffffff" stroke="#ffc9dc" stroke-width="4"/>
+            <path d="M36 136 v7 M46 135 v8" stroke="#ffa8c5" stroke-width="2.6" stroke-linecap="round"/>
+            <ellipse cx="178" cy="144" rx="17" ry="12" fill="#ffffff" stroke="#ffc9dc" stroke-width="4"/>
+            <path d="M172 135 v8 M182 136 v7" stroke="#ffa8c5" stroke-width="2.6" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <div class="speech" id="speech" aria-hidden="true">Miau!</div>
+
+        <div class="calculator" id="calculator">
+          <svg class="ear left" viewBox="0 0 60 60" aria-hidden="true">
+            <path d="M6 56 L12 8 Q13 2 19 6 L54 34 Q58 38 54 44 L30 56 Z" fill="#ffffff" stroke="#ffc9dc" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M17 44 L20 20 L40 34 Z" fill="#ffa8c5"/>
+          </svg>
+          <svg class="ear right" viewBox="0 0 60 60" aria-hidden="true">
+            <path d="M6 56 L12 8 Q13 2 19 6 L54 34 Q58 38 54 44 L30 56 Z" fill="#ffffff" stroke="#ffc9dc" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M17 44 L20 20 L40 34 Z" fill="#ffa8c5"/>
+          </svg>
+          <svg class="tail" viewBox="0 0 80 110" aria-hidden="true">
+            <path d="M14 106 Q62 100 58 52 Q55 18 34 12" fill="none" stroke="#ffc9dc" stroke-width="23" stroke-linecap="round"/>
+            <path d="M14 106 Q62 100 58 52 Q55 18 34 12" fill="none" stroke="#ffffff" stroke-width="15" stroke-linecap="round"/>
+            <path d="M52 30 Q47 16 34 12" fill="none" stroke="#ffa8c5" stroke-width="15" stroke-linecap="round"/>
+          </svg>
+
+          <div class="display" id="displayBox">
+            <span class="paw-watermark"><svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><use href="#paw"/></svg></span>
+            <div class="history" id="history" aria-hidden="true"></div>
+            <div id="display" role="status" aria-live="polite" aria-label="Visor da calculadora">0</div>
+          </div>
+
+          <div class="keys" id="keys">
+            <button type="button" class="key clear" data-action="limpar" aria-label="Limpar tudo">C</button>
+            <button type="button" class="key op" data-action="apagar" aria-label="Apagar último número"><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><path d="M11 2 H26 Q28 2 28 4 V18 Q28 20 26 20 H11 L3 11 Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M15 7 L23 15 M23 7 L15 15" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+            <button type="button" class="key op" data-op="÷" aria-label="Dividir">÷</button>
+            <button type="button" class="key op" data-op="×" aria-label="Multiplicar">×</button>
+
+            <button type="button" class="key num" data-num="7">7</button>
+            <button type="button" class="key num" data-num="8">8</button>
+            <button type="button" class="key num" data-num="9">9</button>
+            <button type="button" class="key op" data-op="-" aria-label="Subtrair">−</button>
+
+            <button type="button" class="key num" data-num="4">4</button>
+            <button type="button" class="key num" data-num="5">5</button>
+            <button type="button" class="key num" data-num="6">6</button>
+            <button type="button" class="key op" data-op="+" aria-label="Somar">+</button>
+
+            <button type="button" class="key num" data-num="1">1</button>
+            <button type="button" class="key num" data-num="2">2</button>
+            <button type="button" class="key num" data-num="3">3</button>
+            <button type="button" class="key equals" data-action="calcular" aria-label="Calcular resultado">
+              <span>=</span>
+              <span class="paw-mini"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#paw"/></svg></span>
+            </button>
+
+            <button type="button" class="key num wide" data-num="0">0</button>
+            <button type="button" class="key num" data-num="." aria-label="Vírgula decimal">,</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="funcoes" aria-label="Funções JavaScript da calculadora">
+        <h2><span class="paw-mini"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#paw"/></svg></span> A mágica por trás</h2>
+        <p>Cada clique chama uma função em JavaScript. Aperte os botões e veja qual função acende:</p>
+        <div class="chips">
+          <span class="chip" id="chip-adicionarNumero">adicionarNumero()</span>
+          <span class="chip" id="chip-escolherOperacao">escolherOperacao()</span>
+          <span class="chip" id="chip-calcular">calcular()</span>
+          <span class="chip" id="chip-limpar">limpar()</span>
+        </div>
+      </section>
+
+      <div class="footer-cat" aria-hidden="true">
+        <!-- gatinho dormindo -->
+        <svg class="sleepy" viewBox="0 0 200 110">
+          <ellipse cx="100" cy="84" rx="82" ry="24" fill="#ffe4ee"/>
+          <path d="M30 82 Q26 48 66 40 Q120 30 152 52 Q178 70 168 86 Q160 100 100 100 Q40 100 30 82Z" fill="#ffffff" stroke="#ffc9dc" stroke-width="4"/>
+          <path d="M44 52 L38 28 Q38 22 45 25 L66 40 Z" fill="#ffffff" stroke="#ffc9dc" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M48 46 L45 34 L58 42 Z" fill="#ffa8c5"/>
+          <path d="M62 66 Q70 71 78 66" fill="none" stroke="#5c2e42" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="52" cy="76" rx="9" ry="5.5" fill="#ffc9dc"/>
+          <path d="M150 88 Q186 84 184 58" fill="none" stroke="#ffa8c5" stroke-width="11" stroke-linecap="round"/>
+          <text x="96" y="34" font-family="Baloo 2, sans-serif" font-weight="800" font-size="20" fill="#ff7fab">z</text>
+          <text x="112" y="20" font-family="Baloo 2, sans-serif" font-weight="800" font-size="26" fill="#fb5e93">z</text>
+        </svg>
+        <!-- novelinho de lã -->
+        <svg class="yarn" viewBox="0 0 100 100">
+          <circle cx="48" cy="52" r="36" fill="#ff7fab"/>
+          <path d="M18 38 Q48 58 78 34 M14 56 Q48 76 82 52 M26 22 Q40 56 34 84 M52 18 Q58 52 74 76 M70 24 Q44 44 20 70" fill="none" stroke="#e83e7a" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M80 74 Q96 82 90 94" fill="none" stroke="#fb5e93" stroke-width="3.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <p class="hint">Também funciona com o teclado: números, + − * / , Enter e Esc.</p>
+    </main>
+
+    <script>
+      // ===== patinhas decorativas de fundo =====
+      (function decorarFundo() {
+        var posicoes = [
+          { x: "4%",  y: "16%", s: 44, r: -22 }, { x: "88%", y: "12%", s: 36, r: 18 },
+          { x: "10%", y: "58%", s: 34, r: 14 },  { x: "90%", y: "52%", s: 48, r: -16 },
+          { x: "6%",  y: "86%", s: 40, r: 24 },  { x: "86%", y: "84%", s: 34, r: -28 },
+          { x: "78%", y: "34%", s: 26, r: 30 },  { x: "16%", y: "36%", s: 26, r: -12 }
+        ];
+        posicoes.forEach(function (p) {
+          var el = document.createElement("span");
+          el.className = "bg-paw";
+          el.setAttribute("aria-hidden", "true");
+          el.style.left = p.x; el.style.top = p.y;
+          el.style.width = p.s + "px"; el.style.height = p.s + "px";
+          el.style.transform = "rotate(" + p.r + "deg)";
+          el.innerHTML = '<svg viewBox="0 0 100 100"><use href="#paw"/></svg>';
+          document.body.appendChild(el);
+        });
+      })();
+
+      // ===== Calculadora Mágica — eventos e funções (Aula 18) =====
+      var displayEl  = document.getElementById("display");
+      var historyEl  = document.getElementById("history");
+      var displayBox = document.getElementById("displayBox");
+      var speechEl   = document.getElementById("speech");
+
+      var numeroAtual    = "";
+      var numeroAnterior = "";
+      var operacao       = null;
+      var acabouDeCalcular = false;
+      var speechTimer = null;
+
+      function formatar(valor) {
+        // mostra com vírgula, do jeitinho brasileiro
+        return String(valor).replace(".", ",");
+      }
+
+      function atualizarDisplay() {
+        if (numeroAtual === "Erro") {
+          displayEl.textContent = "Erro";
+          displayEl.classList.add("erro");
+        } else {
+          displayEl.classList.remove("erro");
+          displayEl.textContent = numeroAtual === "" ? "0" : formatar(numeroAtual);
+        }
+        if (operacao !== null && numeroAnterior !== "") {
+          historyEl.textContent = formatar(numeroAnterior) + " " + operacao;
+        }
+        // destaca o botão da operação escolhida
+        document.querySelectorAll(".key.op[data-op]").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-op") === operacao);
+        });
+      }
+
+      function acenderChip(nome) {
+        document.querySelectorAll(".chip").forEach(function (c) { c.classList.remove("on"); });
+        var chip = document.getElementById("chip-" + nome);
+        if (chip) chip.classList.add("on");
+      }
+
+      function falar(texto, ms) {
+        speechEl.textContent = texto;
+        speechEl.classList.add("show");
+        clearTimeout(speechTimer);
+        speechTimer = setTimeout(function () { speechEl.classList.remove("show"); }, ms || 1800);
+      }
+
+      function adicionarNumero(numero) {
+        acenderChip("adicionarNumero");
+        if (numeroAtual === "Erro" || acabouDeCalcular) {
+          numeroAtual = "";
+          historyEl.textContent = "";
+          acabouDeCalcular = false;
+        }
+        if (numero === "." && numeroAtual.indexOf(".") !== -1) return;
+        if (numeroAtual.replace("-", "").replace(".", "").length >= 12) return;
+        if (numeroAtual === "0" && numero !== ".") numeroAtual = numero;
+        else if (numeroAtual === "" && numero === ".") numeroAtual = "0.";
+        else numeroAtual += numero;
+        atualizarDisplay();
+      }
+
+      function escolherOperacao(op) {
+        acenderChip("escolherOperacao");
+        if (numeroAtual === "Erro") return;
+        if (numeroAtual === "" && numeroAnterior === "") return;
+        if (numeroAtual === "" && numeroAnterior !== "") {
+          operacao = op; // só trocou de ideia sobre a operação
+          atualizarDisplay();
+          return;
+        }
+        if (numeroAnterior !== "" && operacao !== null && !acabouDeCalcular) {
+          calcular(true); // encadeia: 2 + 3 + ... já mostra o 5
+          if (numeroAtual === "Erro") return;
+        }
+        operacao = op;
+        numeroAnterior = numeroAtual;
+        numeroAtual = "";
+        acabouDeCalcular = false;
+        atualizarDisplay();
+      }
+
+      function calcular(encadeado) {
+        acenderChip("calcular");
+        if (operacao === null || numeroAnterior === "" || numeroAtual === "") return;
+        var a = parseFloat(numeroAnterior);
+        var b = parseFloat(numeroAtual);
+        var resultado;
+        if (operacao === "+") resultado = a + b;
+        else if (operacao === "-") resultado = a - b;
+        else if (operacao === "×") resultado = a * b;
+        else if (operacao === "÷") {
+          if (b === 0) {
+            historyEl.textContent = formatar(numeroAnterior) + " ÷ 0 =";
+            numeroAtual = "Erro";
+            numeroAnterior = "";
+            operacao = null;
+            acabouDeCalcular = true;
+            atualizarDisplay();
+            displayBox.classList.remove("shake");
+            void displayBox.offsetWidth;
+            displayBox.classList.add("shake");
+            falar("Miau?! Não dá pra dividir por zero!", 2600);
+            return;
+          }
+          resultado = a / b;
+        }
+        // arredonda para não mostrar 0.30000000004
+        resultado = Math.round(resultado * 1e10) / 1e10;
+        if (!encadeado) {
+          historyEl.textContent =
+            formatar(numeroAnterior) + " " + operacao + " " + formatar(numeroAtual) + " =";
+        }
+        numeroAtual = String(resultado);
+        numeroAnterior = "";
+        operacao = null;
+        acabouDeCalcular = !encadeado;
+        atualizarDisplay();
+        if (!encadeado) {
+          displayBox.classList.remove("pop");
+          void displayBox.offsetWidth;
+          displayBox.classList.add("pop");
+          falar("Miau! Deu " + formatar(numeroAtual) + " ♥");
+        }
+      }
+
+      function limpar() {
+        acenderChip("limpar");
+        numeroAtual = "";
+        numeroAnterior = "";
+        operacao = null;
+        acabouDeCalcular = false;
+        historyEl.textContent = "";
+        atualizarDisplay();
+        falar("Tudo limpinho! Miau.");
+      }
+
+      function apagarUltimo() {
+        if (numeroAtual === "Erro" || acabouDeCalcular) { limpar(); return; }
+        numeroAtual = numeroAtual.slice(0, -1);
+        atualizarDisplay();
+      }
+
+      // ===== eventos de clique nos botões =====
+      document.querySelectorAll("[data-num]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          adicionarNumero(btn.getAttribute("data-num"));
+        });
+      });
+      document.querySelectorAll("[data-op]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          escolherOperacao(btn.getAttribute("data-op"));
+        });
+      });
+      document.querySelector('[data-action="calcular"]').addEventListener("click", function () { calcular(); });
+      document.querySelector('[data-action="limpar"]').addEventListener("click", limpar);
+      document.querySelector('[data-action="apagar"]').addEventListener("click", apagarUltimo);
+
+      // ===== teclado =====
+      document.addEventListener("keydown", function (e) {
+        var tecla = e.key;
+        var seletor = null;
+        if (/^[0-9]$/.test(tecla)) { adicionarNumero(tecla); seletor = '[data-num="' + tecla + '"]'; }
+        else if (tecla === "." || tecla === ",") { adicionarNumero("."); seletor = '[data-num="."]'; }
+        else if (tecla === "+") { escolherOperacao("+"); seletor = '[data-op="+"]'; }
+        else if (tecla === "-") { escolherOperacao("-"); seletor = '[data-op="-"]'; }
+        else if (tecla === "*" || tecla === "x" || tecla === "X") { escolherOperacao("×"); seletor = '[data-op="×"]'; }
+        else if (tecla === "/") { e.preventDefault(); escolherOperacao("÷"); seletor = '[data-op="÷"]'; }
+        else if (tecla === "Enter" || tecla === "=") { e.preventDefault(); calcular(); seletor = '[data-action="calcular"]'; }
+        else if (tecla === "Escape") { limpar(); seletor = '[data-action="limpar"]'; }
+        else if (tecla === "Backspace") { apagarUltimo(); seletor = '[data-action="apagar"]'; }
+        if (seletor) {
+          var btn = document.querySelector(seletor);
+          if (btn) {
+            btn.classList.add("pressed");
+            setTimeout(function () { btn.classList.remove("pressed"); }, 140);
+          }
+        }
+      });
+
+      atualizarDisplay();
+      falar("Oi! Vamos calcular? Miau!", 2400);
+    </script>
+  </body>
+</html>
