@@ -204,6 +204,19 @@
       .install-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--pink-700); }
       .install-btn:focus-visible{ outline:3px solid var(--pink-500); outline-offset:2px; }
       .install-btn[hidden]{ display:none; }
+      /* botão para a irmã científica (roxa e branca) */
+      .cientifica-btn{
+        margin-top:14px; text-decoration:none; cursor:pointer;
+        font-family:"Baloo 2", sans-serif; font-weight:800; font-size:1rem; color:#6d28d9;
+        background:#ffffff; border:2.5px solid #c4b5fd;
+        padding:9px 20px; border-radius:999px; box-shadow:0 4px 0 #ddd6fe;
+        display:inline-flex; align-items:center; gap:8px;
+        transition:transform .08s ease, box-shadow .08s ease, background .15s ease;
+      }
+      .cientifica-btn .paw-mini{ width:18px; color:#8b5cf6; }
+      .cientifica-btn:hover{ background:#f5f3ff; }
+      .cientifica-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 #ddd6fe; }
+      .cientifica-btn:focus-visible{ outline:3px solid #8b5cf6; outline-offset:2px; }
 
       /* ---------- festa do número da sorte ---------- */
       .festa{
@@ -271,6 +284,10 @@
         <span class="paw-mini"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#paw"/></svg></span>
         Instalar app
       </button>
+      <a class="cientifica-btn" href="https://dlard707.github.io/calculadora-cientifica/" target="_blank" rel="noopener">
+        <span class="paw-mini"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#paw"/></svg></span>
+        Calculadora Científica
+      </a>
 
       <div class="calc-wrap">
         <!-- gatinho espiando -->
